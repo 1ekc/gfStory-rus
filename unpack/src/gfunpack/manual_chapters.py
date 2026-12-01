@@ -3,6 +3,8 @@ import pathlib
 import shutil
 import subprocess
 import typing
+import os
+import json
 from urllib import request
 
 
@@ -256,10 +258,6 @@ _attached_stories_motor_race = [
 ]
 _attached_stories: list[tuple[str, str, str]] = [
     ('0-2-1.txt', '0-2-3round2.txt'),
-    # This is just a copy of the last few lines of -2-1-1
-    #('-2-1-1.txt', '-2-1-4-point2207.txt'),
-
-    # 焙炒爱意，白色庆典位点剧情
     ('-50-1-4.txt', '-50-3-1.txt', 'Wrong chocolate'),
     ('-50-3-1.txt', '-50-3-2.txt', 'Lewis'),
     ('-50-3-2.txt', '-50-3-3.txt', 'Falcon'),
@@ -272,14 +270,12 @@ _attached_stories: list[tuple[str, str, str]] = [
     ('-50-3-9.txt', '-50-3-10.txt', 'P22'),
     ('-50-3-10.txt', '-50-3-11.txt', 'T77'),
     ('-50-3-11.txt', '-50-3-12.txt', 'Persica'),
-    # 焙炒爱意，小怪
     ('-50-1-4.txt', '-50-ext-1-4-1.txt', 'Dessert Dinergate'),
     ('-50-ext-1-4-1.txt', '-50-ext-1-4-2.txt', 'Dessert Cerberus'),
     ('-50-ext-1-4-2.txt', '-50-ext-1-4-3.txt', 'Calorie Bomb（Chocolate）'),
     ('-50-ext-1-4-3.txt', '-50-ext-1-4-4.txt', 'Calorie Bomb（Chocthulhu）'),
     ('-50-ext-1-4-4.txt', '-50-ext-1-4-5.txt', 'Cacao New World'),
     ('-50-ext-1-4-5.txt', '-50-ext-1-4-6.txt', 'Chocthulhu'),
-    # 焙炒爱意，巧克力制作
     ('-50-1-3.txt', '-50-ext-1-3-2.txt', 'Sheet of recipes'),
     ('-50-ext-1-3-2.txt', '-50-ext-1-3.txt', 'Recipe？'),
     ('-50-ext-1-3.txt', '-50-ext-0-1.txt', 'House of Mint'),
@@ -289,17 +285,11 @@ _attached_stories: list[tuple[str, str, str]] = [
     ('-50-ext-0-4.txt', '-50-ext-0-5.txt', 'Classic Memory'),
     ('-50-ext-0-5.txt', '-50-ext-0-6.txt', 'Cacao New World'),
     ('-50-ext-0-6.txt', '-50-ext-0-7.txt', 'Chocthulhu'),
-
-    # 里坎禁猎区
     ('-52-1-1.txt', 'battleavg/-52-dxg.txt', 'Watermelon Game Rules'),
-
-    # 盲拆法则：感觉应该是第二周目的变化？
     ('-7-1-3round1.txt', '-7-1-3round2.txt', 'Stage 2.5'),
     ('-7-2-3round1.txt', '-7-2-3round2.txt', 'Stage 2.5'),
     ('-7-3-3round1.txt', '-7-3-3round2.txt', 'Stage 2.5'),
     ('-7-4-3round1.txt', '-7-4-3round2.txt', 'Stage 2.5'),
-
-    # 有序紊流
     ('-24-2-1.txt', '-24-2-2.txt'),
     ('-24-3-2first.txt', '-24-3-2.txt'),
     ('-24-4-2first.txt', '-24-4-2.txt'),
@@ -314,34 +304,27 @@ _attached_stories: list[tuple[str, str, str]] = [
     ('-24-14-2first.txt', '-24-14-2.txt'),
     ('-24-15-1.txt', '-24-15-2first.txt'),
     ('-24-15-2first.txt', '-24-15-2.txt'),
-
-    # 裂变链接
-    # ('-33-59-4-point13290.txt', '-33-59-4-point80174.txt'), # 两个点位事件一样
     ('-33-59-4-point13290.txt', 'battleavg/-33-24-1first.txt'),
-
-    # 偏振光
     ('-36-5-ex.txt', 'battleavg/-36-specialbattletips.txt'),
-] + [ # 异构体飙车小游戏局内剧情
+] + [
     (prev, after)
     for prev, after in zip(
         _attached_stories_motor_race[:-1],
         _attached_stories_motor_race[1:],
     )
 ]
+
 _attached_events: list[tuple[str, Story]] = [
-    # 裂变链接：吞噬一切的花海-战斗
     ('-33-42-1first.txt', Story(
         name='All-Devouring Sea of Flowers - Battle',
         description='Combat Tutorial',
         files=['battleavg/-33-44-1first.txt'],
     )),
-    # 愚人节
     ('1-1-1.txt', Story(
         name='Drill - April Fools',
         description='Welcome back, Father.',
         files=['always-404-1-1-1.txt', 'battleavg/always-404-1-1-2.txt', 'always-404-1-1-3.txt'],
     )),
-    # 雪浪映花颜
     ('-57-0-1.txt', Story(
         name='Day 1 – Morning',
         description='',
@@ -854,13 +837,12 @@ def fill_in_chapter_info(main: list[Chapter], events: list[Chapter]):
     }
     for c in main:
         c.description = ''
+
+
 def sync_chapter_order_from_structure(stories_dir):
     """
     Генерирует chapter-order.json на основе _structure.json
     """
-    import os
-    import json
-    
     structure_path = os.path.join(stories_dir, '_structure.json')
     chapter_order_path = os.path.join(stories_dir, 'chapter-order.json')
     
@@ -880,3 +862,7 @@ def sync_chapter_order_from_structure(stories_dir):
     with open(chapter_order_path, 'w', encoding='utf-8') as f:
         json.dump(chapter_order, f, indent=2, ensure_ascii=False)
     print(f"[INFO] Обновлен chapter-order.json ({len(chapter_order)} глав)")
+
+
+if __name__ == '__main__':
+    sync_chapter_order_from_structure("../../public/stories")
