@@ -854,3 +854,29 @@ def fill_in_chapter_info(main: list[Chapter], events: list[Chapter]):
     }
     for c in main:
         c.description = ''
+def sync_chapter_order_from_structure(stories_dir):
+    """
+    Генерирует chapter-order.json на основе _structure.json
+    """
+    import os
+    import json
+    
+    structure_path = os.path.join(stories_dir, '_structure.json')
+    chapter_order_path = os.path.join(stories_dir, 'chapter-order.json')
+    
+    if not os.path.exists(structure_path):
+        print(f"[WARN] _structure.json не найден в {stories_dir}")
+        return
+
+    with open(structure_path, 'r', encoding='utf-8') as f:
+        structure = json.load(f)
+    
+    chapter_order = []
+    for group in structure.values():
+        for chapter in group:
+            if isinstance(chapter, dict) and 'files' in chapter:
+                chapter_order.extend(chapter['files'])
+    
+    with open(chapter_order_path, 'w', encoding='utf-8') as f:
+        json.dump(chapter_order, f, indent=2, ensure_ascii=False)
+    print(f"[INFO] Обновлен chapter-order.json ({len(chapter_order)} глав)")
