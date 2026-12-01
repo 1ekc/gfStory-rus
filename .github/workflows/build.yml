@@ -132,6 +132,7 @@ jobs:
           cd unpack
           source .venv/bin/activate
           mkdir -p downloader/resdata
+          # Берем файл из подмодуля внутри unpack
           cp gf-data-rus/resdata_no_hash.json downloader/resdata/us_resdata.json         
           cd downloader
           sed -i 's/"ch"/"us"/' config.json5
@@ -154,6 +155,7 @@ jobs:
       - name: Unpack images
         run: |
           cd unpack
+          # Копируем фиксы в папку подмодуля
           cp -r fixed-data/* gf-data-rus
           source .venv/bin/activate
           python tests/test_backgrounds.py
@@ -186,6 +188,7 @@ jobs:
         run: |
           cd unpack
           source .venv/bin/activate
+          # Явно указываем путь к подмодулю, где лежат переводы
           python -m gfunpack downloader/output -o . --gf-data-rus gf-data-rus
       - name: Log Disk Space
         run: df -h
