@@ -115,8 +115,8 @@ jobs:
           cd unpack
           source .venv/bin/activate
           mkdir -p downloader/resdata
-          # Исправленный путь: заходим в подмодуль
-          cp unpack/gf-data-rus/resdata_no_hash.json downloader/resdata/us_resdata.json         
+          # ИСПРАВЛЕНО: мы уже в папке unpack, поэтому путь просто gf-data-rus
+          cp gf-data-rus/resdata_no_hash.json downloader/resdata/us_resdata.json         
           cd downloader
           sed -i 's/"ch"/"us"/' config.json5
           git apply ../downloader.patch
@@ -141,8 +141,8 @@ jobs:
       - name: Unpack images
         run: |
           cd unpack
-          # Исправленный путь
-          cp -r fixed-data/* unpack/gf-data-rus
+          # ИСПРАВЛЕНО: мы уже в папке unpack
+          cp -r fixed-data/* gf-data-rus
           source .venv/bin/activate
           python tests/test_backgrounds.py
           python tests/test_characters.py
@@ -180,7 +180,7 @@ jobs:
         run: |
           cd unpack
           source .venv/bin/activate
-          # Явно указываем абсолютный путь к подмодулю, чтобы gfunpack его точно нашел
+          # ИСПРАВЛЕНО: используем абсолютный путь для gfunpack, чтобы он не путался в директориях
           python -m gfunpack downloader/output -o . --gf-data-rus "${{ github.workspace }}/unpack/gf-data-rus"
 
       - name: Log Disk Space
