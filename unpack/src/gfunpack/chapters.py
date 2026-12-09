@@ -324,6 +324,7 @@ class Chapters:
                 name=files[0] if story.title == "" else story.title,
                 description=chapter_difficulty(story.id, story.description),
                 files=typing.cast(list[str | tuple[str, str]], files),
+                id=story.id,
             )
             manual_naming(info, story.campaign)
             campaign = str(story.campaign)

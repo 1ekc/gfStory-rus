@@ -13,6 +13,7 @@ class Story:
     name: str
     description: str
     files: list[str | tuple[str, str]]
+    id: int = 0
 
 
 @dataclasses.dataclass
@@ -479,53 +480,52 @@ _manual_processed = set().union(
 def is_manual_processed(file: str):
     return file in _manual_processed
 def manually_process(chapters: dict[int, Chapter], id_mapping: dict[str, int], mapped_files: set[str]):
-    # 佐贺
+    # 佐贺 (Zombie Land Saga collab)
     c = chapters[id_mapping['-57']]
+    # Истории ищем по id из story_util.hjson, а не по названиям: названия уже переведены на русский.
     specials = {
-        'Sakura Minamoto': ['Keep Clear!', 'Precious Treasure', 'Heart of the Cherry Blossom'],
-        'Saki Nikaido': ['Rampaging Radio Show!', 'Rampaging Memories!', 'Rampage at the Graduation Ceremony'],
-        'Ai Mizuno': ['Pavilion in the Rain', 'Moonlit Ocean', 'Dazzling Love'],
-        'Junko Konno': ['Strangers in a Foreign Land', 'When Did the Moon Start Shining?', 'Drifting Apart in the Haze'],
-        'Yugiri': ['Traveler in Time', 'Sound of the Sea', 'Until the Sun Goes Down'],
-        'Lily Hoshikawa': ['Perfect Strangers', 'Top Secret Agent', 'The Remains of the Day'],
-        'Tae Yamada': ['Night-Time Fantasia', 'Gift Giver', '"Please Don\'t Go"'],
+        'Sakura Minamoto': [1139, 1146, 1153],
+        'Saki Nikaido': [1145, 1149, 1156],
+        'Ai Mizuno': [1141, 1151, 1158],
+        'Junko Konno': [1140, 1147, 1154],
+        'Yugiri': [1144, 1152, 1159],
+        'Lily Hoshikawa': [1142, 1148, 1155],
+        'Tae Yamada': [1143, 1150, 1157],
     }
-    endings = [
-        'A Night of Laughter and Tears',
-        'A Night of Neon Colors',
-        'A Night of Rising Wind',
-        'A Night of Grayish White',
-        'A Loose Backdrop',
-        'Don\'t Let the Music Stop, Dance Till You Drop',
-        'The Distance from Shoulder to Shoulder',
-        'Do Your Best, Part-Timer!',
-        'Rush! To the Top!',
-        'Springing Forth!',
-    ]
-    files: dict[str, str] = {}
-    names = set(n for ns in specials.values() for n in ns)
+    endings = [1129, 1130, 1131, 1132, 1133, 1134, 1135, 1136, 1137, 1138]
+
+    files: dict[int, str] = {}
+    titles: dict[int, str] = {}
+    special_ids = set(i for ids in specials.values() for i in ids)
     for s in c.stories:
-        if s.name in names:
+        if s.id in special_ids:
             assert len(s.files) == 1
             file = s.files[0]
             assert isinstance(file, str)
-            files[s.name] = file
-    c.stories = [s for s in c.stories if s.name not in names]
+            files[s.id] = file
+            titles[s.id] = s.name
+    c.stories = [s for s in c.stories if s.id not in special_ids]
     for s in c.stories:
-        if s.name in endings:
-            s.description = f'Ending {endings.index(s.name) + 1}'
-    for character, stories in specials.items():
+        if s.id in endings:
+            s.description = f'Ending {endings.index(s.id) + 1}'
+    for character, story_ids in specials.items():
         c.stories.append(Story(
             name=character,
             description='Storyline',
-            files=[(files[name], name) for name in stories],
+            files=[(files[i], titles[i]) for i in story_ids],
         ))
+
+
+# Для кампании -43 (Bounty Feast / The Division) поле title в исходных данных
+# ошибочно заполнено названием «Breaking the Cocoon» из -42 茧中蝶影.
+# Это id всех историй -43.
+_bounty_feast_bogus_title_ids = frozenset(range(640, 665))
 
 
 def manual_naming(story: Story, campaign: int):
     if campaign == -43:  # 暗金潮命名有问题
         story.name, story.description = story.description, story.name
-        if story.description == 'Breaking the Cocoon':  # 这个是 -42 茧中蝶影的介绍，应该是复制错了
+        if story.id in _bounty_feast_bogus_title_ids:  # 这个是 -42 茧中蝶影的介绍，应该是复制错了
             story.description = ''
     if campaign == -38:  # 梦间剧，有问题
         story.name = story.description
