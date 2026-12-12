@@ -38,3 +38,13 @@ public/search
 src/assets/*.json
 
 PROJECT_ROADMAP.md
+
+collect_original_speakers.py
+create_master_dict.py
+local_build.py
+local_output/
+master_speaker_dict.json
+master_speaker_dict_report.json
+master_speaker_dict_to_translate.json
+original_speakers.json
+skipped_speakers.txt
